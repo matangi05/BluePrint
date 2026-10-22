@@ -14,10 +14,50 @@ datasource db {
 
 model User {
   id           String   @id @default(cuid())
-  email        String   @unique
+  username     String?  @unique
+  email        String?  @unique
   passwordHash String
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+  projects     Project[]
+  sessions     Session[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId, expiresAt])
+}
+
+model Project {
+  id          String      @id @default(cuid())
+  name        String
+  description String      @default("")
+  userId      String
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspaces  Workspace[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([userId, updatedAt])
+}
+
+model Workspace {
+  id          String   @id
+  name        String
+  description String   @default("")
+  schema      Json
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([projectId, updatedAt])
 }
 
 model SchemaProject {

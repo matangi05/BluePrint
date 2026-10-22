@@ -132,3 +132,60 @@
   border: 1.5px solid #fff;
   background: #84988a;
 }
+
+.node {
+  width: 270px;
+  border-color: #dce7de;
+  border-radius: 11px;
+  box-shadow: 0 8px 24px #26443212;
+}
+
+.node.selected {
+  border-color: #23935a;
+  box-shadow: 0 0 0 3px #23935a1b, 0 10px 28px #26443218;
+}
+
+.header {
+  height: 51px;
+  padding: 0 12px;
+  background: linear-gradient(180deg, #fff, #fcfdfc);
+  border-radius: 10px 10px 0 0;
+}
+
+.icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+}
+
+.heading strong {
+  font-size: 12px;
+}
+
+.heading span {
+  font-size: 9px;
+}
+
+.column {
+  height: 29px;
+  padding: 0 11px;
+}
+
+.name {
+  font-size: 10px;
+}
+
+.type {
+  font-size: 9px;
+}
+
+.nullability {
+  min-width: 44px;
+  font-size: 8px;
+}
+
+.footer {
+  padding: 7px 11px;
+  background: #fcfdfc;
+  border-radius: 0 0 10px 10px;
+}

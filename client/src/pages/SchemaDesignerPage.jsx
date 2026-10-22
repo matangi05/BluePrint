@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { MarkerType } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import DesignerHeader from "../features/schema-designer/components/DesignerHeader.jsx";
@@ -10,90 +10,50 @@ import TableEditor from "../features/schema-designer/components/TableEditor.jsx"
 import WorkspaceSidebar from "../features/schema-designer/components/WorkspaceSidebar.jsx";
 import {
   createEmptySchema,
-  createId,
-  createRelationship,
   createTable,
   deleteTable,
   generatePostgresSql,
   validateSchema,
   validateTableUpdate,
 } from "../domain/schema.js";
-import { deleteProject, getProjects, saveProject } from "../services/api.js";
+import { saveWorkspace } from "../services/api.js";
 import workspaceStyles from "../features/schema-designer/SchemaDesignerWorkspace.module.css";
 import dialogStyles from "../features/schema-designer/SchemaDesignerDialogs.module.css";
 
-const STORAGE_KEY = "blueprint.schema.v1";
-
-function hasStoredSchema() {
+function loadWorkspaceDraft(workspace, storageKey) {
   try {
-    return Boolean(localStorage.getItem(STORAGE_KEY));
+    const saved = localStorage.getItem(storageKey);
+    if (!saved) return { schema: workspace.schema, description: workspace.description ?? "" };
+    const draft = JSON.parse(saved);
+    const localSchema = draft?.schema;
+    if (
+      localSchema?.id === workspace.id
+      && Array.isArray(localSchema.tables)
+      && Array.isArray(localSchema.relationships)
+      && Number(draft.savedAt) > Date.parse(workspace.updatedAt)
+    ) {
+      return { schema: localSchema, description: draft.description ?? workspace.description ?? "" };
+    }
   } catch (error) {
-    console.error("Could not check browser storage:", error);
-    return false;
+    console.error("Could not read the local workspace draft:", error);
   }
+  return { schema: workspace.schema, description: workspace.description ?? "" };
 }
 
-function isSchemaDocument(value) {
-  return value !== null
-    && typeof value === "object"
-    && typeof value.id === "string"
-    && typeof value.name === "string"
-    && Array.isArray(value.tables)
-    && value.tables.every((table) => (
-      table !== null
-      && typeof table === "object"
-      && typeof table.id === "string"
-      && typeof table.name === "string"
-      && Array.isArray(table.columns)
-    ))
-    && Array.isArray(value.relationships);
-}
-
-function createStarterSchema() {
-  const schema = createEmptySchema("Product workspace");
-  const users = createTable("users", { x: 80, y: 90 });
-  const projects = createTable("projects", { x: 420, y: 80 });
-  const tasks = createTable("tasks", { x: 760, y: 200 });
-  const ownerId = { id: createId(), name: "owner_id", type: "UUID", primaryKey: false, unique: false, nullable: false };
-  const projectId = { id: createId(), name: "project_id", type: "UUID", primaryKey: false, unique: false, nullable: false };
-  users.columns.push(
-    { id: createId(), name: "email", type: "VARCHAR", primaryKey: false, unique: true, nullable: false },
-    { id: createId(), name: "created_at", type: "TIMESTAMPTZ", primaryKey: false, unique: false, nullable: false },
-  );
-  projects.columns.push(ownerId, { id: createId(), name: "name", type: "TEXT", primaryKey: false, unique: false, nullable: false });
-  tasks.columns.push(projectId, { id: createId(), name: "title", type: "TEXT", primaryKey: false, unique: false, nullable: false });
-  schema.tables = [users, projects, tasks];
-  schema.relationships = [
-    createRelationship(projects, ownerId, users, users.columns[0], "CASCADE"),
-    createRelationship(tasks, projectId, projects, projects.columns[0], "CASCADE"),
-  ];
-  return schema;
-}
-
-function loadInitialSchema() {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (!saved) return createStarterSchema();
-    const parsed = JSON.parse(saved);
-    if (!isSchemaDocument(parsed)) throw new Error("Saved schema has an invalid structure.");
-    return parsed;
-  } catch (error) {
-    console.error("Could not read the saved schema:", error);
-    return createStarterSchema();
-  }
-}
-
-export default function SchemaDesignerPage() {
-  const [hasLocalProject] = useState(hasStoredSchema);
-  const [schema, setSchema] = useState(loadInitialSchema);
-  const initialSchemaId = useRef(schema.id);
+export default function SchemaDesignerPage({ user, workspace, project, onBack }) {
+  const storageKey = `blueprint.schema.v1.${user.id}.${workspace.id}`;
+  const [initialDraft] = useState(() => loadWorkspaceDraft(workspace, storageKey));
+  const [schema, setSchema] = useState(initialDraft.schema);
   const [activePanel, setActivePanel] = useState("tables");
   const [editingTableId, setEditingTableId] = useState(null);
   const [isCreatingRelationship, setIsCreatingRelationship] = useState(false);
+  const [isEditingWorkspaceDetails, setIsEditingWorkspaceDetails] = useState(false);
+  const [workspaceNameDraft, setWorkspaceNameDraft] = useState(schema.name);
+  const [workspaceDescription, setWorkspaceDescription] = useState(initialDraft.description);
+  const [workspaceDescriptionDraft, setWorkspaceDescriptionDraft] = useState(initialDraft.description);
   const [sqlOpen, setSqlOpen] = useState(false);
   const [notice, setNotice] = useState("");
   const [syncStatus, setSyncStatus] = useState("syncing");
-  const [serverInitialized, setServerInitialized] = useState(false);
   const [copied, setCopied] = useState(false);
   const issues = useMemo(() => validateSchema(schema), [schema]);
   const sql = useMemo(() => {
@@ -105,59 +65,33 @@ export default function SchemaDesignerPage() {
     }
   }, [schema]);
 
-  const saveToServer = useCallback(async (project) => {
+  const saveToServer = useCallback(async (workspaceDocument, description = workspaceDescription) => {
     setSyncStatus("syncing");
     try {
-      await saveProject(project);
+      await saveWorkspace(workspaceDocument, description);
       setSyncStatus("synced");
+      return true;
     } catch (error) {
       console.error("Could not sync schema to the server:", error);
       setSyncStatus("local");
-      setNotice("Saved on this device. Start the API and database to enable cloud sync.");
+      setNotice("Could not sync changes. A local draft is saved; retry before leaving this workspace.");
+      return false;
     }
-  }, []);
+  }, [workspaceDescription]);
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(schema));
+      localStorage.setItem(storageKey, JSON.stringify({ schema, description: workspaceDescription, savedAt: Date.now() }));
     } catch (error) {
       console.error("Could not save the schema in this browser:", error);
       window.setTimeout(() => setNotice("Browser storage is unavailable. Export the SQL to keep a copy of your work."), 0);
     }
-  }, [schema]);
+  }, [schema, storageKey, workspaceDescription]);
 
   useEffect(() => {
-    if (!serverInitialized) return undefined;
     const timer = window.setTimeout(() => saveToServer(schema), 700);
     return () => window.clearTimeout(timer);
-  }, [schema, saveToServer, serverInitialized]);
-
-  useEffect(() => {
-    let cancelled = false;
-    async function loadRemoteProjects() {
-      try {
-        const remoteProjects = await getProjects();
-        if (cancelled || !Array.isArray(remoteProjects)) return;
-        const remote = hasLocalProject
-          ? remoteProjects.find((project) => project.id === initialSchemaId.current)
-          : remoteProjects[0];
-        if (remote?.schema && !isSchemaDocument(remote.schema)) {
-          throw new Error("The server returned a schema with an invalid structure.");
-        }
-        if (remote?.schema && !hasLocalProject) setSchema(remote.schema);
-        setSyncStatus("synced");
-      } catch (error) {
-        if (!cancelled) {
-          console.error("Could not load schema projects from the server:", error);
-          setSyncStatus("local");
-        }
-      } finally {
-        if (!cancelled) setServerInitialized(true);
-      }
-    }
-    loadRemoteProjects();
-    return () => { cancelled = true; };
-  }, [hasLocalProject]);
+  }, [schema, saveToServer]);
 
   const nodes = useMemo(() => schema.tables.map((table) => ({
     id: table.id,
@@ -262,27 +196,31 @@ export default function SchemaDesignerPage() {
   }
 
   function createNewSchema() {
-    if (schema.tables.length && !window.confirm("Start a new schema? This will replace the current draft on this device.")) return;
-    setSchema(createEmptySchema("Untitled schema"));
-    setNotice("New schema created. Add a table to get started.");
-  }
-
-  async function deleteCurrentProject() {
-    if (!window.confirm("Delete this schema from this device and the server?")) return;
-    try {
-      await deleteProject(schema.id);
-    } catch (error) {
-      console.error("Could not delete the remote schema:", error);
-      setNotice("The local schema was deleted, but remote deletion failed.");
-    }
-    const nextSchema = createEmptySchema("Untitled schema");
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(nextSchema));
-    setSchema(nextSchema);
-    setNotice("Schema cleared.");
+    if (!window.confirm("Reset this workspace? This will remove all of its tables and relationships.")) return;
+    setSchema({ ...createEmptySchema("Untitled workspace"), id: schema.id });
+    setNotice("Workspace reset. Add a table to get started.");
   }
 
   function copySchemaName(name) {
     setSchema((current) => ({ ...current, name }));
+  }
+
+  async function saveWorkspaceDetails() {
+    const updatedSchema = { ...schema, name: workspaceNameDraft.trim() };
+    if (!updatedSchema.name) {
+      setNotice("Workspace name cannot be empty.");
+      return;
+    }
+    if (await saveToServer(updatedSchema, workspaceDescriptionDraft)) {
+      setSchema(updatedSchema);
+      setWorkspaceDescription(workspaceDescriptionDraft.trim());
+      setWorkspaceDescriptionDraft(workspaceDescriptionDraft.trim());
+      setIsEditingWorkspaceDetails(false);
+    }
+  }
+
+  async function handleBack() {
+    if (await saveToServer(schema)) onBack();
   }
 
   const editingTable = schema.tables.find((table) => table.id === editingTableId);
@@ -295,10 +233,17 @@ export default function SchemaDesignerPage() {
         issues={issues}
         syncStatus={syncStatus}
         syncLabel={syncLabel}
+        project={project}
+        onBack={handleBack}
+        onRetrySave={() => saveToServer(schema)}
+        onEditDetails={() => {
+          setWorkspaceNameDraft(schema.name);
+          setWorkspaceDescriptionDraft(workspaceDescription);
+          setIsEditingWorkspaceDetails(true);
+        }}
         onNameChange={copySchemaName}
         onViewSql={() => setSqlOpen(true)}
         onExportSql={exportSql}
-        onDeleteProject={deleteCurrentProject}
       />
       <div className={`workspace ${workspaceStyles.workspace}`}>
         <WorkspaceSidebar
@@ -329,6 +274,22 @@ export default function SchemaDesignerPage() {
       </div>
 
       {notice && <div className={`toast ${dialogStyles.dialogLayer}`} role="status"><span>{notice}</span><button onClick={() => setNotice("")} aria-label="Dismiss notice">×</button></div>}
+      {isEditingWorkspaceDetails && (
+        <div className={`modal-backdrop ${dialogStyles.dialogLayer}`}>
+          <section className="dialog workspace-details-dialog" role="dialog" aria-modal="true" aria-labelledby="workspace-details-title">
+            <div className="dialog-heading">
+              <div><span className="eyebrow">WORKSPACE SETTINGS</span><h2 id="workspace-details-title">Workspace details</h2></div>
+              <button className="icon-button" type="button" onClick={() => setIsEditingWorkspaceDetails(false)} aria-label="Close workspace details">×</button>
+            </div>
+            <label className="field-label">Name<input maxLength={120} value={workspaceNameDraft} onChange={(event) => setWorkspaceNameDraft(event.target.value)} /></label>
+            <label className="field-label">Description<textarea maxLength={2000} rows={5} value={workspaceDescriptionDraft} onChange={(event) => setWorkspaceDescriptionDraft(event.target.value)} placeholder="What does this workspace contain?" /></label>
+            <div className="dialog-actions">
+              <button className="button secondary" type="button" onClick={() => setIsEditingWorkspaceDetails(false)}>Cancel</button>
+              <button className="button primary" type="button" onClick={saveWorkspaceDetails}>Save details</button>
+            </div>
+          </section>
+        </div>
+      )}
       {sqlOpen && <SqlPreviewDialog schema={schema} issues={issues} sql={sql} copied={copied} onClose={() => setSqlOpen(false)} onCopy={copySql} onExport={exportSql} />}
       {editingTable && <TableEditor table={editingTable} onSave={updateTable} onDelete={removeTable} onClose={() => setEditingTableId(null)} />}
       {isCreatingRelationship && <RelationshipDialog tables={schema.tables} onClose={() => setIsCreatingRelationship(false)} onSave={addRelationship} />}

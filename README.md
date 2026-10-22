@@ -17,8 +17,11 @@ deterministic PostgreSQL DDL.
 - Relationship-aware deletion: dependent foreign keys must be explicitly
   removed along with their table.
 - Deterministic SQL preview, clipboard copy, and `.sql` download.
-- Browser-local autosave, with optional API/Prisma sync when the server is
-  configured.
+- Username/password accounts with hashed passwords and HTTP-only session
+  cookies.
+- User-owned projects containing multiple schema workspaces, with ownership
+  enforced by the API.
+- Per-user, per-workspace browser drafts alongside server persistence.
 
 ## Frontend structure
 
@@ -55,13 +58,20 @@ HOST=127.0.0.1
 CLIENT_ORIGINS="http://localhost:5173,http://127.0.0.1:5173"
 ```
 
-Apply the Prisma schema and generate the Prisma client:
+Apply the Prisma schema to a local development database and generate the
+Prisma client:
 
 ```powershell
 cd server
-npx prisma migrate dev --name add_schema_projects
+npx prisma db push
 npx prisma generate
 ```
+
+For a shared or production database, take a backup and review the Prisma schema
+changes before applying them. The old anonymous `SchemaProject` table is kept
+in the Prisma schema and is not exposed by the authenticated API; existing
+unowned rows are not automatically assigned to whichever account registers
+first.
 
 Start the API and frontend in separate terminals:
 
@@ -75,13 +85,24 @@ cd client
 npm run dev
 ```
 
-Vite proxies `/api` requests to `http://localhost:5000`. Without the API or a
-database, the editor remains usable and saves the current schema to browser
-storage. Configure `VITE_API_URL` if the API is hosted elsewhere.
+Vite proxies `/api` requests to `http://localhost:5000`. Authentication and
+cloud project storage require the API and database. Workspace edits are also
+saved to browser storage under keys scoped to the signed-in user and workspace.
+Configure `VITE_API_URL` if the API is hosted elsewhere.
 
-The initial project endpoints do not implement user authentication. Keep the
-API bound to localhost for local development; add authentication and access
-controls before exposing it to a network or using it for sensitive schemas.
+Login uses a random opaque cookie backed by a hashed session token in the
+database; no JWT signing secret is required.
+
+Projects and workspaces support editable names and descriptions. The public
+landing page offers sign-in and account creation before users reach their
+project dashboard.
+
+Project and workspace creation opens a details dialog; use the dashboard's
+Edit controls to update those details later. Each workspace appears as a
+description-led row with separate Edit and Open actions.
+
+Project creation does not require an initial workspace. Add one from the
+project dashboard when you're ready to start a schema design.
 
 ## Verification
 

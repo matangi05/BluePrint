@@ -26,6 +26,8 @@
 }
 .dialogLayer :global(.dialog) {background:#fff;border:1px solid #e5eae6;border-radius:12px;flex-direction:column;width:min(680px,100%);max-height:min(85vh,800px);padding:22px;display:flex;overflow:hidden;box-shadow:0 24px 70px #15251c35
 }
+.dialogLayer:global(.workspace-details-dialog) {width:min(460px,100%);gap:14px
+}
 .dialogLayer :global(.dialog-heading) {justify-content:space-between;align-items:flex-start;margin-bottom:19px;display:flex
 }
 .dialogLayer :global(.dialog-heading h2) {color:#293a30;letter-spacing:-.3px;margin:6px 0 0;font-size:17px
@@ -36,6 +38,8 @@
 }
 .dialogLayer :global(.field-label input) {color:#35453b;background:#fff;border:1px solid #dfe6e1;border-radius:6px;outline:0;min-width:0;height:34px;padding:0 9px;font-size:10px
 }
+.dialogLayer :global(.field-label textarea) {color:#35453b;background:#fff;border:1px solid #dfe6e1;border-radius:6px;outline:0;min-width:0;padding:9px;font-size:10px;resize:vertical;font-family:inherit
+}
 .dialogLayer :global(.field-label select) {color:#35453b;background:#fff;border:1px solid #dfe6e1;border-radius:6px;outline:0;min-width:0;height:34px;padding:0 9px;font-size:10px
 }
 .dialogLayer :global(.column-editor-row>input) {color:#35453b;background:#fff;border:1px solid #dfe6e1;border-radius:6px;outline:0;min-width:0;height:34px;padding:0 9px;font-size:10px
@@ -45,6 +49,8 @@
 .dialogLayer :global(.relationship-side select) {color:#35453b;background:#fff;border:1px solid #dfe6e1;border-radius:6px;outline:0;min-width:0;height:34px;padding:0 9px;font-size:10px
 }
 .dialogLayer :global(.field-label input:focus) {border-color:#55a575;box-shadow:0 0 0 3px #1a8a4c14
+}
+.dialogLayer :global(.field-label textarea:focus) {border-color:#55a575;box-shadow:0 0 0 3px #1a8a4c14
 }
 .dialogLayer :global(.field-label select:focus) {border-color:#55a575;box-shadow:0 0 0 3px #1a8a4c14
 }
@@ -133,4 +139,84 @@
 }
 .dialogLayer :global(.relationship-arrow) {align-self:center;margin:0;transform:rotate(90deg)
 }
+}
+
+.dialogLayer:global(.modal-backdrop) {
+  background: #15251c80;
+  backdrop-filter: blur(4px);
+}
+
+.dialogLayer :global(.dialog) {
+  border-color: #e1e9e2;
+  border-radius: 14px;
+  box-shadow: 0 28px 80px #15251c40;
+}
+
+.dialogLayer :global(.dialog-heading h2) {
+  font-size: 19px;
+  letter-spacing: -.45px;
+}
+
+.dialogLayer :global(.field-label) {
+  font-size: 11px;
+}
+
+.dialogLayer :global(.field-label input),
+.dialogLayer :global(.field-label textarea),
+.dialogLayer :global(.field-label select),
+.dialogLayer :global(.column-editor-row > input),
+.dialogLayer :global(.column-editor-row > select),
+.dialogLayer :global(.relationship-side select) {
+  border-radius: 7px;
+  font-size: 11px;
+}
+
+.dialogLayer :global(.field-label input),
+.dialogLayer :global(.field-label select),
+.dialogLayer :global(.column-editor-row > input),
+.dialogLayer :global(.column-editor-row > select),
+.dialogLayer :global(.relationship-side select) {
+  height: 38px;
+}
+
+.dialogLayer :global(.button) {
+  height: 38px;
+}
+
+.dialogLayer :global(.dialog-actions .button) {
+  height: 36px;
+  font-size: 11px;
+}
+
+.dialogLayer :global(.column-editor-row) {
+  gap: 8px;
+}
+
+.dialogLayer :global(.relationship-builder) {
+  background: #f7faf7;
+  border-color: #e2ebe3;
+  border-radius: 10px;
+}
+
+.dialogLayer :global(.sql-code) {
+  border-radius: 10px;
+  box-shadow: inset 0 1px 2px #0002;
+  font-size: 11px;
+}
+
+.dialogLayer:global(.toast) {
+  border-color: #dce7de;
+  border-radius: 10px;
+  box-shadow: 0 12px 30px #20382a24;
+  font-size: 11px;
+}
+
+@media (width<=480px) {
+  .dialogLayer :global(.dialog) {
+    padding: 18px;
+  }
+
+  .dialogLayer :global(.column-editor-row) {
+    gap: 4px;
+  }
 }

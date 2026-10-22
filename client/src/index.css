@@ -2,12 +2,21 @@
 
 :root {
   font-family: "DM Sans", Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color-scheme: light;
+  --color-ink: #1d2d23;
+  --color-muted: #718077;
+  --color-border: #e3eae4;
+  --color-surface: #ffffff;
+  --color-page: #f5f8f5;
+  --color-green: #167747;
+  --color-green-dark: #105f38;
+  --shadow-card: 0 12px 35px #203b2a0b;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  color: #1d2923;
-  background: #f6f8f6;
+  color: var(--color-ink);
+  background: var(--color-page);
   font-optical-sizing: auto;
 }
 
@@ -15,19 +24,35 @@
   box-sizing: border-box;
 }
 
+::selection {
+  color: #10472c;
+  background: #cce8d4;
+}
+
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
 }
 
 button {
   cursor: pointer;
+  transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
 }
 
 button:disabled {
   cursor: not-allowed;
   opacity: 0.48;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 3px solid #49a46d70;
+  outline-offset: 2px;
 }
 
 html,
@@ -38,5 +63,9 @@ body {
 }
 
 body {
+  min-height: 100vh;
+}
+
+#root {
   min-height: 100vh;
 }

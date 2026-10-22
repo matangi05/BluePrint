@@ -11,7 +11,7 @@ export default function WorkspaceSidebar({
 }) {
   return (
     <aside className={`sidebar ${styles.workspace}`}>
-      <div className="sidebar-head"><span className="eyebrow">WORKSPACE</span><button className="icon-button" onClick={onNewSchema} title="New schema" aria-label="New schema">＋</button></div>
+      <div className="sidebar-head"><span className="eyebrow">WORKSPACE</span><button className="icon-button" onClick={onNewSchema} title="Reset workspace" aria-label="Reset workspace">↻</button></div>
       <button className={`workspace-item${activePanel === "tables" ? " active" : ""}`} onClick={() => onSelectPanel("tables")}><span className="workspace-icon">▦</span><span>Schema designer</span></button>
       <div className="sidebar-section-head"><span>SCHEMA OBJECTS</span><span>{tables.length}</span></div>
       <div className="table-list">

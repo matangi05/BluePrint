@@ -5,7 +5,7 @@ const router = Router();
 
 router.get("/health", async (req, res) => {
   try {
-    await prisma.test.findFirst();
+    await prisma.$queryRaw`SELECT 1`;
 
     res.status(200).json({
       status: "ok",

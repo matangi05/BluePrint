@@ -1,10 +1,7 @@
+import SchemaDesignerPage from "./pages/SchemaDesignerPage.jsx";
+
 function App() {
-  return (
-    <div>
-      <h1>BluePrint</h1>
-      <p>visual db schema designer</p>
-    </div>
-  )
+  return <SchemaDesignerPage />;
 }
 
-export default App
+export default App;

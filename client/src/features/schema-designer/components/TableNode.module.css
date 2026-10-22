@@ -1,0 +1,134 @@
+.node {
+  position: relative;
+  width: 254px;
+  border: 1px solid #dce5de;
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: 0 5px 18px #26443210;
+  transition: box-shadow 120ms ease, border-color 120ms ease;
+}
+
+.node.selected {
+  border-color: #23935a;
+  box-shadow: 0 0 0 2px #23935a1c, 0 8px 22px #26443212;
+}
+
+.header {
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 11px;
+  border-bottom: 1px solid #edf0ee;
+}
+
+.icon {
+  width: 25px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  color: #19804b;
+  background: #eaf5ee;
+  font-size: 14px;
+}
+
+.heading {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.heading strong {
+  overflow: hidden;
+  color: #24352a;
+  font-size: 11px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+}
+
+.heading span {
+  color: #97a29b;
+  font-size: 8px;
+}
+
+.editButton {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  color: #718077;
+  background: transparent;
+  font-size: 17px;
+  line-height: 1;
+}
+
+.editButton:hover {
+  color: #263b2e;
+  background: #f0f4f1;
+}
+
+.columns {
+  padding: 5px 0;
+}
+
+.column {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 26px;
+  gap: 6px;
+  padding: 0 9px;
+}
+
+.key {
+  width: 11px;
+  color: #abb7af;
+  font-size: 8px;
+  text-align: center;
+}
+
+.key.primary {
+  color: #d29b35;
+  font-size: 9px;
+}
+
+.name {
+  overflow: hidden;
+  flex: 1;
+  color: #38483e;
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.type {
+  color: #8b9990;
+  font-size: 8px;
+}
+
+.nullability {
+  min-width: 38px;
+  color: #a2ada5;
+  font-size: 7px;
+  text-align: right;
+}
+
+.footer {
+  padding: 6px 10px;
+  border-top: 1px solid #f0f2f0;
+  color: #a1aaa4;
+  font-size: 8px;
+}
+
+.node :global(.react-flow__handle) {
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid #fff;
+  background: #84988a;
+}
